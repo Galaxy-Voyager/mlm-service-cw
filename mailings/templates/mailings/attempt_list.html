@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}История отправок - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>История отправок</h1>
+    <a href="{% url 'mailings:mailing_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> К рассылкам
+    </a>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3>{{ total_attempts }}</h3>
+                <p class="text-muted">Всего попыток</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-success">{{ success_count }}</h3>
+                <p class="text-muted">Успешных</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-danger">{{ failure_count }}</h3>
+                <p class="text-muted">Неуспешных</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if attempts %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Время</th>
+                    <th>Рассылка</th>
+                    <th>Клиент</th>
+                    <th>Статус</th>
+                    <th>Ответ сервера</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in attempts %}
+                    <tr>
+                        <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                        <td>
+                            <a href="{% url 'mailings:mailing_detail' attempt.mailing.pk %}">
+                                #{{ attempt.mailing.id }} - {{ attempt.mailing.message.subject|truncatechars:30 }}
+                            </a>
+                        </td>
+                        <td>{{ attempt.client.email }}</td>
+                        <td>
+                            {% if attempt.status == 'success' %}
+                                <span class="badge bg-success">Успешно</span>
+                            {% else %}
+                                <span class="badge bg-danger">Не успешно</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ attempt.server_response|truncatechars:50|default:"-" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; Первая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="alert alert-info">
+        <h4>История отправок пуста</h4>
+        <p>Попыток отправки пока не было. <a href="{% url 'mailings:mailing_create' %}" class="alert-link">Создайте рассылку</a> для начала работы.</p>
+    </div>
+{% endif %}
+{% endblock %}

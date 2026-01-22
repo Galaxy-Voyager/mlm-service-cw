@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Мониторинг кеша - Панель менеджера{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-hdd-stack"></i> Мониторинг кеша Redis</h1>
+            <div class="btn-group">
+                <a href="{% url 'mailings:manager_dashboard' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад
+                </a>
+                <a href="{% url 'mailings:clear_cache' %}?return_to=cache_monitor"
+                   class="btn btn-warning"
+                   onclick="return confirm('Очистить весь кеш?');">
+                    <i class="bi bi-trash"></i> Очистить кеш
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Статистика Redis</h5>
+            </div>
+            <div class="card-body">
+                {% if cache_stats.error %}
+                    <div class="alert alert-danger">
+                        <h6>Ошибка:</h6>
+                        <p>{{ cache_stats.error }}</p>
+                    </div>
+                {% else %}
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5><i class="bi bi-memory"></i></h5>
+                                    <h4>{{ cache_stats.used_memory }}</h4>
+                                    <p class="text-muted small">Использовано памяти</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5><i class="bi bi-people"></i></h5>
+                                    <h4>{{ cache_stats.connected_clients }}</h4>
+                                    <p class="text-muted small">Подключенные клиенты</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5><i class="bi bi-cpu"></i></h5>
+                                    <h4>{{ cache_stats.total_commands_processed }}</h4>
+                                    <p class="text-muted small">Всего команд</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5><i class="bi bi-key"></i></h5>
+                                    <h4>{{ cache_stats.keys_count }}</h4>
+                                    <p class="text-muted small">Ключей в кеше</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if cache_stats.patterns %}
+                        <div class="mt-4">
+                            <h6>Ключи по паттернам:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Паттерн</th>
+                                            <th>Количество ключей</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pattern, count in cache_stats.patterns.items %}
+                                            <tr>
+                                                <td>{{ pattern }}</td>
+                                                <td>
+                                                    <span class="badge bg-{% if count > 0 %}primary{% else %}secondary{% endif %}">
+                                                        {{ count }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Управление кешем</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5><i class="bi bi-thermometer-sun"></i></h5>
+                                <h6>Прогрев кеша</h6>
+                                <p class="text-muted small">Загрузка часто используемых данных в кеш</p>
+                                <form method="post" action="{% url 'mailings:warmup_cache' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        Запустить прогрев
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5><i class="bi bi-speedometer"></i></h5>
+                                <h6>Тестирование</h6>
+                                <p class="text-muted small">Проверка работы кеширования</p>
+                                <form method="post" action="{% url 'mailings:test_cache' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-info">
+                                        Запустить тест
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5><i class="bi bi-trash"></i></h5>
+                                <h6>Очистка</h6>
+                                <p class="text-muted small">Полная очистка кеша</p>
+                                <a href="{% url 'mailings:clear_cache' %}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('ВНИМАНИЕ: Это очистит весь кеш. Продолжить?');">
+                                    Очистить весь кеш
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

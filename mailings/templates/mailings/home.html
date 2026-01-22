@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">Добро пожаловать в сервис управления рассылками</h1>
+        
+        {% if not user.is_authenticated %}
+            <div class="alert alert-info">
+                <h4>Начните работу с системой</h4>
+                <p>Для работы с рассылками необходимо <a href="{% url 'users:login' %}" class="alert-link">войти в систему</a> или <a href="#" class="alert-link">зарегистрироваться</a>.</p>
+            </div>
+        {% endif %}
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-header">Всего рассылок</div>
+                    <div class="card-body">
+                        <h2 class="card-title">{{ total_mailings }}</h2>
+                        <p class="card-text">Созданных рассылок в системе</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-header">Активные рассылки</div>
+                    <div class="card-body">
+                        <h2 class="card-title">{{ active_mailings }}</h2>
+                        <p class="card-text">Рассылок в процессе отправки</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-header">Уникальных клиентов</div>
+                    <div class="card-body">
+                        <h2 class="card-title">{{ unique_clients }}</h2>
+                        <p class="card-text">Зарегистрированных получателей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if user.is_authenticated %}
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Быстрые действия</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'mailings:client_create' %}" class="btn btn-outline-primary">
+                                    <i class="bi bi-person-plus"></i> Добавить клиента
+                                </a>
+                                <a href="{% url 'mailings:message_create' %}" class="btn btn-outline-success">
+                                    <i class="bi bi-envelope-plus"></i> Создать сообщение
+                                </a>
+                                <a href="{% url 'mailings:mailing_create' %}" class="btn btn-outline-warning">
+                                    <i class="bi bi-send-plus"></i> Создать рассылку
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Переходы</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <a href="{% url 'mailings:client_list' %}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-people"></i> Мои клиенты
+                                </a>
+                                <a href="{% url 'mailings:message_list' %}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-envelope"></i> Мои сообщения
+                                </a>
+                                <a href="{% url 'mailings:mailing_list' %}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-send"></i> Мои рассылки
+                                </a>
+                                <a href="{% url 'mailings:attempt_list' %}" class="list-group-item list-group-item-action">
+                                    <i class="bi bi-clock-history"></i> История отправок
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

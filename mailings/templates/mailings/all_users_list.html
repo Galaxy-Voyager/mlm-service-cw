@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Все пользователи - Панель менеджера{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Все пользователи</h1>
+    <div class="btn-group">
+        <a href="{% url 'mailings:manager_dashboard' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+        <a href="#" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+            <i class="bi bi-funnel"></i> Фильтр
+        </a>
+    </div>
+</div>
+
+{% if users %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Страна</th>
+                    <th>Дата регистрации</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr class="{% if user.is_blocked %}table-danger{% elif not user.is_active %}table-secondary{% endif %}">
+                        <td>{{ user.id }}</td>
+                        <td>
+                            {{ user.email }}
+                            {% if user.is_superuser %}
+                                <span class="badge bg-warning">Админ</span>
+                            {% elif user.is_staff %}
+                                <span class="badge bg-info">Персонал</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.full_name }}</td>
+                        <td>{{ user.phone|default:"-" }}</td>
+                        <td>{{ user.country|default:"-" }}</td>
+                        <td>{{ user.date_joined|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if user.is_blocked %}
+                                <span class="badge bg-danger">Заблокирован</span>
+                            {% elif user.is_active %}
+                                <span class="badge bg-success">Активен</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Неактивен</span>
+                            {% endif %}
+
+                            {% if user.last_login %}
+                                <br>
+                                <small class="text-muted">Вход: {{ user.last_login|date:"d.m.Y" }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if not user.is_superuser %}
+                                    <form method="post" action="{% url 'mailings:user_block_toggle' user.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        {% if user.is_blocked %}
+                                            <button type="submit" class="btn btn-outline-success">
+                                                <i class="bi bi-unlock"></i> Разблок.
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-outline-warning">
+                                                <i class="bi bi-lock"></i> Блок.
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                {% endif %}
+
+                                <a href="{% url 'admin:users_user_change' user.pk %}"
+                                   class="btn btn-outline-info"
+                                   target="_blank">
+                                    <i class="bi bi-gear"></i> Админ
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; Первая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="alert alert-info">
+        <h4>Пользователи не найдены</h4>
+        <p>В системе пока нет зарегистрированных пользователей.</p>
+    </div>
+{% endif %}
+
+<!-- Модальное окно фильтра -->
+<div class="modal fade" id="filterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Фильтр пользователей</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Статус:</label>
+                        <select name="status" class="form-select">
+                            <option value="">Все</option>
+                            <option value="active">Активные</option>
+                            <option value="blocked">Заблокированные</option>
+                            <option value="inactive">Неактивные</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Сортировка:</label>
+                        <select name="ordering" class="form-select">
+                            <option value="-date_joined">Сначала новые</option>
+                            <option value="date_joined">Сначала старые</option>
+                            <option value="email">По email (A-Z)</option>
+                            <option value="-email">По email (Z-A)</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Применить</button>
+                        <a href="{% url 'mailings:all_users' %}" class="btn btn-outline-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

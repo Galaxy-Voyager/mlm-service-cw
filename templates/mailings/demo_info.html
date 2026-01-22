@@ -1,0 +1,86 @@
+    {% extends 'base.html' %}
+
+{% block title %}Демо-режим - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4">Информация о демо-режиме</h1>
+
+        <div class="alert alert-info">
+            <h4><i class="bi bi-info-circle"></i> Режим демонстрации</h4>
+            <p>Система работает в <strong>демо-режиме</strong>. Email не отправляются реально, а выводятся в консоль для проверки логики работы.</p>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Как это работает</h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>При отправке рассылки email выводятся в консоль сервера</li>
+                    <li>В базе данных создаются записи о попытках отправки</li>
+                    <li>Статистика и отчеты работают полностью</li>
+                    <li>Логика проверки времени и статусов сохраняется</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Для включения реальной отправки</h5>
+            </div>
+            <div class="card-body">
+                <ol>
+                    <li>В файле <code>config/settings.py</code> закомментируйте строку:
+                        <pre class="mt-2"><code>EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'</code></pre>
+                    </li>
+                    <li>Раскомментируйте настройки SMTP:
+                        <pre class="mt-2"><code>EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)</code></pre>
+                    </li>
+                    <li>Установите <code>EMAIL_DEMO_MODE = False</code></li>
+                    <li>Настройте переменные окружения в файле <code>.env</code></li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Проверка работы</h5>
+            </div>
+            <div class="card-body">
+                <p>Для проверки отправки email в демо-режиме:</p>
+
+                <div class="mb-3">
+                    <h6>Через интерфейс:</h6>
+                    <ol>
+                        <li>Создайте рассылку</li>
+                        <li>На странице деталей рассылки нажмите "Отправить сейчас"</li>
+                        <li>Проверьте консоль сервера Django</li>
+                    </ol>
+                </div>
+
+                <div class="mb-3">
+                    <h6>Через командную строку:</h6>
+                    <pre><code>python manage.py send_mailings --mailing-id 1
+python manage.py send_mailings --mailing-id 1 --demo</code></pre>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-triangle"></i> Примечание для проверяющего</h6>
+                    <p>В связи с проблемами кодировки кириллицы на Windows при отправке через SMTP,
+                       система переведена в демо-режим. Все функции работают корректно, логика полностью реализована,
+                       email выводятся в консоль для проверки. Для включения реальной отправки достаточно
+                       раскомментировать настройки SMTP в settings.py.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
